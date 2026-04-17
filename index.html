@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a13">
+<title>Enheduanna — The First Named Voice</title>
+<meta name="description" content="The world's oldest named author. A Sumerian priestess-poet in 2285 BCE who did something no one had done before — she signed her name to a poem. An interactive portrait of Enheduanna, her cuneiform, her hymn to Inanna, and the moon-god of Ur she served.">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Cuneiform&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        display: ['"IM Fell English"', 'Georgia', 'serif'],
+        cune: ['"Noto Sans Cuneiform"', 'serif'],
+      },
+      colors: {
+        night: '#0b0a13',
+        clay: '#e7b464',
+        clayDark: '#8a5a2b',
+        clayLight: '#f3d9a7',
+        moon: '#f4f0e6',
+        lapis: '#2a4b8d',
+        dust: '#1a1826',
+      },
+    },
+  },
+};
+</script>
+<style>
+  :root { color-scheme: dark; }
+  html, body { background: #0b0a13; }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #f4f0e6;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(231,180,100,0.12), transparent 60%),
+      radial-gradient(ellipse at 80% 10%, rgba(42,75,141,0.25), transparent 55%),
+      linear-gradient(180deg, #0b0a13 0%, #0a0812 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-cune { font-family: 'Noto Sans Cuneiform', serif; }
+  .drop-serif { font-family: 'IM Fell English', 'Cormorant Garamond', serif; letter-spacing: 0.02em; }
+  #starfield {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none; opacity: 0.5;
+  }
+  main { position: relative; z-index: 1; }
+  .clay-surface {
+    background:
+      radial-gradient(ellipse at 30% 30%, rgba(255,220,170,0.1), transparent 60%),
+      linear-gradient(145deg, #d9a765 0%, #b8853f 40%, #8a5a2b 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,240,210,0.35),
+      inset 0 -2px 6px rgba(40,20,5,0.5),
+      0 10px 28px rgba(0,0,0,0.55);
+    color: #2a1a0a;
+    position: relative;
+    overflow: hidden;
+  }
+  .clay-surface::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(rgba(80,50,20,0.22) 1px, transparent 1.5px),
+      radial-gradient(rgba(255,230,190,0.15) 1px, transparent 1.5px);
+    background-size: 13px 13px, 19px 19px;
+    background-position: 0 0, 7px 5px;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  .cune-sign {
+    display: inline-block;
+    font-family: 'Noto Sans Cuneiform', serif;
+    text-shadow:
+      inset 0 2px 2px rgba(0,0,0,0.7),
+      1px 1px 0 rgba(255,230,190,0.5),
+      -1px -1px 0 rgba(40,20,5,0.6);
+    filter: drop-shadow(0 1px 0 rgba(255,230,190,0.4)) drop-shadow(0 -1px 0 rgba(40,20,5,0.5));
+    color: #3a2510;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .cune-impression {
+    animation: impress 0.5s ease-out;
+  }
+  @keyframes impress {
+    0% { transform: translateY(-14px) scale(1.15); opacity: 0; filter: blur(3px); }
+    60% { transform: translateY(2px) scale(0.96); opacity: 1; filter: blur(0); }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .verse-sumerian {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: #f3d9a7;
+  }
+  .verse-translit {
+    font-family: 'IM Fell English', serif;
+    color: #e7b464;
+    opacity: 0.85;
+  }
+  .verse-english {
+    font-family: 'Cormorant Garamond', serif;
+    color: #f4f0e6;
+  }
+  .glow-warm {
+    box-shadow:
+      0 0 40px rgba(231,180,100,0.15),
+      0 0 12px rgba(231,180,100,0.1);
+  }
+  .soft-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(231,180,100,0.35), transparent);
+  }
+  .card-glass {
+    background: linear-gradient(145deg, rgba(255,240,210,0.03), rgba(42,75,141,0.05));
+    border: 1px solid rgba(231,180,100,0.18);
+    backdrop-filter: blur(6px);
+  }
+  .disc-stone {
+    background:
+      radial-gradient(ellipse at 35% 28%, #f7ead1 0%, #e8d4a6 25%, #c7a977 55%, #8d7148 100%);
+    box-shadow:
+      inset 0 2px 6px rgba(255,255,255,0.3),
+      inset 0 -6px 18px rgba(40,20,5,0.55),
+      0 18px 40px rgba(0,0,0,0.6);
+  }
+  .disc-crack {
+    position: absolute;
+    background: linear-gradient(180deg, transparent, rgba(40,20,5,0.4), transparent);
+    height: 100%;
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .timeline-track {
+    background: linear-gradient(90deg,
+      rgba(231,180,100,0.1) 0%,
+      rgba(231,180,100,0.35) 50%,
+      rgba(231,180,100,0.1) 100%);
+  }
+  input[type="range"].moon-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+  }
+  input[type="range"].moon-slider::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, rgba(231,180,100,0.2), rgba(231,180,100,0.6), rgba(231,180,100,0.2));
+    height: 3px; border-radius: 2px;
+  }
+  input[type="range"].moon-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    height: 22px; width: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fffaed 0%, #e7b464 55%, #8a5a2b 100%);
+    margin-top: -10px; cursor: pointer;
+    box-shadow: 0 0 18px rgba(231,180,100,0.55), 0 0 4px rgba(231,180,100,0.9);
+    border: 1px solid rgba(255,240,210,0.6);
+  }
+  input[type="range"].moon-slider::-moz-range-track {
+    background: linear-gradient(90deg, rgba(231,180,100,0.2), rgba(231,180,100,0.6), rgba(231,180,100,0.2));
+    height: 3px; border-radius: 2px;
+  }
+  input[type="range"].moon-slider::-moz-range-thumb {
+    height: 22px; width: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fffaed 0%, #e7b464 55%, #8a5a2b 100%);
+    cursor: pointer; border: 1px solid rgba(255,240,210,0.6);
+    box-shadow: 0 0 18px rgba(231,180,100,0.55);
+  }
+  .chip {
+    background: rgba(231,180,100,0.08);
+    border: 1px solid rgba(231,180,100,0.28);
+    color: #f3d9a7;
+    font-family: 'IM Fell English', serif;
+    letter-spacing: 0.04em;
+  }
+  .btn-clay {
+    background: linear-gradient(145deg, #e7b464 0%, #b8853f 100%);
+    color: #2a1a0a;
+    border: 1px solid rgba(255,240,210,0.35);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,240,210,0.5);
+    font-family: 'IM Fell English', serif;
+    letter-spacing: 0.06em;
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .btn-clay:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-clay:active { transform: translateY(0); filter: brightness(0.95); }
+  .btn-ghost {
+    background: transparent;
+    color: #f3d9a7;
+    border: 1px solid rgba(231,180,100,0.38);
+    font-family: 'IM Fell English', serif;
+    letter-spacing: 0.06em;
+    transition: background 0.2s ease;
+  }
+  .btn-ghost:hover { background: rgba(231,180,100,0.1); }
+  .verse-card { transition: background 0.4s ease, border-color 0.4s ease; }
+  .verse-card.open { background: rgba(231,180,100,0.04); border-color: rgba(231,180,100,0.35); }
+  a.link { color: #e7b464; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a.link:hover { color: #f3d9a7; }
+  .drop-cap::first-letter {
+    font-family: 'IM Fell English', serif;
+    float: left;
+    font-size: 3.8rem;
+    line-height: 0.85;
+    padding: 0.35rem 0.65rem 0 0;
+    color: #e7b464;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    #starfield { display: none; }
+  }
+  @media (max-width: 640px) {
+    .drop-cap::first-letter { font-size: 2.8rem; }
+  }
+</style>
+</head>
+<body class="font-serif">
+
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<main class="max-w-5xl mx-auto px-5 sm:px-8 pt-10 pb-24">
+
+  <!-- HERO -->
+  <section class="relative text-center pt-6 sm:pt-14 pb-10 reveal">
+    <div class="mx-auto w-24 h-24 sm:w-32 sm:h-32 rounded-full mb-8 relative glow-warm"
+         style="background: radial-gradient(circle at 35% 30%, #fffaed 0%, #f3d9a7 35%, #c7a977 70%, #2a1a0a 100%);"
+         aria-hidden="true">
+      <div class="absolute inset-0 rounded-full"
+           style="background: radial-gradient(circle at 70% 70%, rgba(11,10,19,0.75), transparent 55%);"></div>
+    </div>
+    <p class="chip inline-block px-3 py-1 text-xs sm:text-sm uppercase tracking-widest rounded-full mb-5">c. 2285 — c. 2250 BCE · Ur</p>
+    <h1 class="drop-serif text-4xl sm:text-6xl lg:text-7xl leading-tight mb-3">Enheduanna</h1>
+    <p class="font-cune text-3xl sm:text-5xl mb-5 text-clay" aria-label="Enheduanna in cuneiform">𒂗𒃶𒌌𒀭𒈾</p>
+    <p class="text-xl sm:text-2xl italic text-clayLight max-w-2xl mx-auto leading-relaxed">
+      The first person in recorded history<br class="hidden sm:inline">
+      to sign their name to a poem.
+    </p>
+    <div class="soft-divider my-10 max-w-sm mx-auto"></div>
+    <p class="text-base sm:text-lg text-moon/80 max-w-2xl mx-auto leading-relaxed">
+      Before her, hymns were anonymous — the voice of a people, a temple, a god.
+      She wrote <em>I, Enheduanna</em>. And did not look away from herself afterward.
+    </p>
+  </section>
+
+  <!-- WHO WAS SHE -->
+  <section class="my-14 sm:my-20 reveal">
+    <div class="card-glass rounded-2xl p-6 sm:p-10">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-4">Who she was</p>
+      <p class="drop-cap text-lg sm:text-xl leading-relaxed text-moon/90 mb-4">
+        She was the daughter of Sargon of Akkad — the first emperor in history — and high priestess of the moon-god Nanna at the great ziggurat of Ur.
+        Her title, <em>en-hedu-anna</em>, meant <span class="text-clay">"high priestess, ornament of the sky-god An."</span>
+        It was not her birth name. We do not know her birth name. We know her chosen one.
+      </p>
+      <p class="text-lg sm:text-xl leading-relaxed text-moon/90 mb-4">
+        For forty years she ruled the Giparu — the priestess-residence at Ur — and composed some of the oldest poetry we still read.
+        Three of her works survive, copied and recopied by scribes for 1,500 years after her death, as if the ancient world knew what it had in her.
+      </p>
+      <p class="text-lg sm:text-xl leading-relaxed text-moon/90">
+        She predates Homer by roughly 1,500 years. Sappho by 1,700. Every named author you have ever read stands downstream of her decision to leave a signature.
+      </p>
+    </div>
+  </section>
+
+  <!-- THE DISK -->
+  <section class="my-14 sm:my-20 reveal">
+    <div class="text-center mb-8">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-3">Artifact</p>
+      <h2 class="drop-serif text-3xl sm:text-5xl mb-2">The Disk of Enheduanna</h2>
+      <p class="text-moon/70 italic">Calcite, c. 2260 BCE · excavated at Ur, 1927</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-8 items-center">
+      <div class="flex justify-center">
+        <div class="relative disc-stone rounded-full w-64 h-64 sm:w-80 sm:h-80 flex flex-col items-center justify-center p-5"
+             role="img"
+             aria-label="Calcite disk showing a priestess leading a procession to an altar, with her name inscribed on the reverse.">
+          <div class="disc-crack" style="left: 22%; width: 1px;"></div>
+          <div class="disc-crack" style="left: 61%; width: 1px; opacity: 0.6;"></div>
+          <svg viewBox="0 0 120 80" class="w-40 sm:w-52 mb-3" aria-hidden="true">
+            <!-- ziggurat / altar silhouette -->
+            <rect x="5" y="55" width="110" height="4" fill="#3a2510"/>
+            <rect x="48" y="40" width="24" height="18" fill="#3a2510"/>
+            <rect x="52" y="30" width="16" height="12" fill="#3a2510"/>
+            <rect x="55" y="22" width="10" height="10" fill="#3a2510"/>
+            <!-- priestess figure -->
+            <circle cx="28" cy="45" r="3" fill="#3a2510"/>
+            <path d="M28 48 L28 62 L24 62 L24 55 L32 55 L32 62 L28 62" stroke="#3a2510" stroke-width="2" fill="none"/>
+            <!-- attendants -->
+            <circle cx="14" cy="48" r="2" fill="#3a2510"/>
+            <path d="M14 50 L14 60" stroke="#3a2510" stroke-width="1.5"/>
+            <circle cx="90" cy="48" r="2" fill="#3a2510"/>
+            <path d="M90 50 L90 60" stroke="#3a2510" stroke-width="1.5"/>
+          </svg>
+          <p class="font-cune text-2xl sm:text-3xl" style="color:#2a1a0a;">𒂗𒃶𒌌𒀭𒈾</p>
+          <p class="drop-serif text-xs mt-2" style="color:#3a2510;">c. 2260 BCE</p>
+        </div>
+      </div>
+
+      <div class="text-moon/90 leading-relaxed space-y-4">
+        <p class="text-lg">
+          Leonard Woolley's spade uncovered her in 1927, in the rubble of the Giparu, the residence of Ur's high priestesses.
+          The disk shows her in profile — the only named woman from the 3rd millennium BCE whose face we have.
+        </p>
+        <p class="text-lg">
+          She stands second from the altar, arm raised in the ancient Mesopotamian gesture of recognition.
+          On the reverse, inscribed in wedge-script:
+          <span class="text-clay">"Enheduanna, true lady of Nanna, wife of Nanna, daughter of Sargon."</span>
+        </p>
+        <p class="text-moon/70 text-base italic">
+          The disk was broken in antiquity, perhaps by those who tried to erase her when she fell from power.
+          Someone — maybe she herself, maybe a devoted scribe — glued it back together.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGN THE TABLET -->
+  <section class="my-16 sm:my-24 reveal">
+    <div class="text-center mb-8">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-3">Your turn</p>
+      <h2 class="drop-serif text-3xl sm:text-5xl mb-2">Sign the Tablet</h2>
+      <p class="text-moon/70 italic max-w-xl mx-auto">
+        Press a name into clay — your own, or a stranger's.
+        Each letter becomes a cuneiform sign; each impression, a stylus whisper.
+      </p>
+    </div>
+
+    <div class="max-w-2xl mx-auto">
+      <div class="clay-surface rounded-2xl p-5 sm:p-8 min-h-[180px] flex flex-col items-center justify-center text-center mb-5">
+        <div id="tabletSigns" class="font-cune text-4xl sm:text-6xl leading-tight break-words" aria-live="polite" aria-atomic="false">
+          <span class="opacity-50">𒂗𒃶𒌌𒀭𒈾</span>
+        </div>
+        <div id="tabletLatin" class="drop-serif text-xs sm:text-sm mt-4" style="color:#3a2510; letter-spacing: 0.1em;">
+          en-he-du-an-na
+        </div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
+        <label for="nameInput" class="sr-only">Name</label>
+        <input id="nameInput" type="text" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="type a name…"
+               class="flex-1 bg-dust/70 border border-clay/30 rounded-xl px-5 py-3 text-xl focus:outline-none focus:border-clay text-moon placeholder:text-moon/40">
+        <button id="soundToggle" type="button" class="btn-ghost rounded-xl px-4 py-3" aria-pressed="true">🔊 sound on</button>
+        <button id="clearBtn" type="button" class="btn-ghost rounded-xl px-4 py-3">clear</button>
+      </div>
+      <p class="text-xs text-moon/50 italic mt-4 text-center">
+        Cuneiform is syllabic, not alphabetic — this is a visual approximation, one sign per Latin letter.
+        A real scribe would parse your name into syllables first. Still: the gesture of impressing your name into clay — that part is 4,500 years old.
+      </p>
+    </div>
+  </section>
+
+  <!-- THE HYMN -->
+  <section class="my-16 sm:my-24 reveal">
+    <div class="text-center mb-8">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-3">The Hymn</p>
+      <h2 class="drop-serif text-3xl sm:text-5xl mb-2">Nin-me-šar₂-ra</h2>
+      <p class="font-cune text-2xl text-clay mb-3">𒊩𒌆𒈨𒊹𒊏</p>
+      <p class="text-moon/70 italic">"Lady of All Divine Powers" · The Exaltation of Inanna · 153 lines, c. 2250 BCE</p>
+    </div>
+
+    <div id="verses" class="space-y-3 max-w-3xl mx-auto"></div>
+
+    <p class="text-center text-moon/60 text-sm italic mt-6">Tap a verse to reveal the layers: Sumerian · transliteration · English.</p>
+  </section>
+
+  <!-- THE THREE WORKS -->
+  <section class="my-16 sm:my-24 reveal">
+    <div class="text-center mb-8">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-3">Corpus</p>
+      <h2 class="drop-serif text-3xl sm:text-5xl mb-2">What She Left Behind</h2>
+      <p class="text-moon/70 italic">Three poems. 42 temple hymns. A signature.</p>
+    </div>
+    <div id="worksGrid" class="grid md:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- THE GODS -->
+  <section class="my-16 sm:my-24 reveal">
+    <div class="text-center mb-8">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-3">Her Sky</p>
+      <h2 class="drop-serif text-3xl sm:text-5xl mb-2">Three Names for Heaven</h2>
+      <p class="text-moon/70 italic max-w-xl mx-auto">
+        The Sumerian cosmos was crowded. These three she called hers.
+      </p>
+    </div>
+    <div id="godsGrid" class="grid md:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- BEFORE HER SILENCE -->
+  <section class="my-16 sm:my-24 reveal">
+    <div class="card-glass rounded-2xl p-6 sm:p-10 max-w-3xl mx-auto">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-4">Why this matters</p>
+      <h2 class="drop-serif text-2xl sm:text-4xl mb-5">Before her, silence.</h2>
+      <p class="text-lg sm:text-xl leading-relaxed text-moon/90 mb-4">
+        For the thousand years before Enheduanna, writing existed — but it belonged to bureaucrats.
+        Tablets counted sheep. Tallied grain. Recorded kings in the third person.
+        Hymns were anonymous; prayers were communal.
+        There was no <em>I</em>.
+      </p>
+      <p class="text-lg sm:text-xl leading-relaxed text-moon/90 mb-4">
+        Then, in a city now buried under Iraqi sand, a woman turned the stylus on herself.
+        In her hymn to Inanna she wrote about her own exile, her own outrage,
+        the cold stone bed of the temple where she lost herself, the voice she could not find,
+        the prayer that finally returned it.
+      </p>
+      <p class="text-lg sm:text-xl leading-relaxed text-moon/90">
+        She did not invent poetry. She invented the poet who will not disappear.
+        Every author since — every <em>"I was there, this happened to me, and I am the one telling you"</em> —
+        is a citizen of the country she founded with five cuneiform signs:
+        <span class="font-cune text-2xl text-clay whitespace-nowrap">𒂗𒃶𒌌𒀭𒈾</span>.
+      </p>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="my-16 sm:my-24 reveal">
+    <div class="text-center mb-8">
+      <p class="chip inline-block px-3 py-1 text-xs uppercase tracking-widest rounded-full mb-3">Timeline</p>
+      <h2 class="drop-serif text-3xl sm:text-5xl mb-2">From Ur to You</h2>
+      <p class="text-moon/70 italic max-w-xl mx-auto">Slide through 4,500 years. Her name keeps finding its way forward.</p>
+    </div>
+
+    <div class="max-w-3xl mx-auto">
+      <div class="card-glass rounded-2xl p-6 sm:p-8">
+        <div id="timelineYear" class="drop-serif text-clay text-2xl sm:text-3xl text-center mb-1">2285 BCE</div>
+        <div id="timelineTitle" class="text-center text-xl sm:text-2xl mb-3">Enheduanna is born in Akkad.</div>
+        <div id="timelineBody" class="text-moon/80 text-base sm:text-lg leading-relaxed text-center min-h-[56px]">
+          Daughter of the emperor Sargon, she will be appointed high priestess of Nanna at Ur — a political union of Akkad and Sumer through moonlight.
+        </div>
+        <div class="mt-6">
+          <input id="timelineSlider" type="range" min="0" max="11" value="0" step="1" class="moon-slider w-full" aria-label="Scrub through timeline">
+          <div class="timeline-track h-px mt-2"></div>
+          <div class="flex justify-between text-xs text-moon/50 mt-2 drop-serif tracking-wider">
+            <span>2300 BCE</span>
+            <span>0</span>
+            <span>2025</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="mt-20 pt-10 pb-4 text-center text-moon/55 text-sm leading-relaxed soft-divider-top">
+    <div class="soft-divider max-w-sm mx-auto mb-8"></div>
+    <p class="mb-2 italic">
+      "She who wrote bound this tablet together.<br>
+      What she put here was never set down before."
+    </p>
+    <p class="mb-6 text-moon/40">— colophon of the Temple Hymns, lines 543–544</p>
+    <p class="text-xs">
+      Sources: Hallo &amp; van Dijk, <em>The Exaltation of Inanna</em> (1968) ·
+      Sophus Helle, <em>Enheduana: The Complete Poems of the World's First Author</em> (2023) ·
+      Sidney Babcock, <em>She Who Wrote</em> (Morgan Library, 2022–23).
+    </p>
+    <p class="mt-6 text-xs text-moon/40">
+      Built for Martin by Claw 🌙 · a nightly drop from Horry's Lab · Opus 4.7
+    </p>
+  </footer>
+
+</main>
+
+<script>
+// ===== DATA =====
+
+const CUNE_MAP = {
+  a: '𒀀', b: '𒁀', c: '𒆠', d: '𒁕', e: '𒂊', f: '𒉺',
+  g: '𒃲', h: '𒄩', i: '𒄿', j: '𒋃', k: '𒆠', l: '𒇲',
+  m: '𒈠', n: '𒈾', o: '𒌋', p: '𒉺', q: '𒄖', r: '𒊑',
+  s: '𒊓', t: '𒋫', u: '𒌋', v: '𒉿', w: '𒉿', x: '𒊹',
+  y: '𒅀', z: '𒍣'
+};
+
+const CUNE_TRANSLIT = {
+  a:'a', b:'ba', c:'ki', d:'da', e:'e', f:'pa', g:'gal', h:'ha', i:'i',
+  j:'ja', k:'ki', l:'la', m:'ma', n:'na', o:'u', p:'pa', q:'gu', r:'ri',
+  s:'sa', t:'ta', u:'u', v:'wa', w:'wa', x:'uš', y:'ia', z:'zi'
+};
+
+const VERSES = [
+  {
+    sumerian: "nin-me-šar₂-ra ud dalla e₃-a",
+    translit: "nin-me-shar-ra ud dalla e-a",
+    english: "Lady of all divine powers, resplendent light,"
+  },
+  {
+    sumerian: "munus zi me-lem₄ gu₂-e₃",
+    translit: "munus zi me-lem gu-e",
+    english: "righteous woman clothed in radiance,"
+  },
+  {
+    sumerian: "ki-ag₂ an uraš-a",
+    translit: "ki-ag an urash-a",
+    english: "beloved of An and Uraš,"
+  },
+  {
+    sumerian: "nu-u₈-gig an-na suḫ keš₂-da",
+    translit: "nu-u-gig an-na suh kesh-da",
+    english: "hierodule of An, wearer of the great crown,"
+  },
+  {
+    sumerian: "za-e gal-bi me-bi pa-e₃ ba-e-ak",
+    translit: "za-e gal-bi me-bi pa-e ba-e-ak",
+    english: "you it is who made these powers shine forth,"
+  },
+  {
+    sumerian: "me šar₂-ra šu-zu-še₃ mu-e-la₂",
+    translit: "me shar-ra shu-zu-she mu-e-la",
+    english: "the ten thousand powers you hold in your hand."
+  },
+  {
+    sumerian: "en-ḫe₂-du₇-an-na-me-en ga-tum₃-mu",
+    translit: "en-heduanna-men ga-tum-mu",
+    english: "I, Enheduanna — let me bring this to you."
+  },
+];
+
+const WORKS = [
+  {
+    title: "Nin-me-šar₂-ra",
+    subtitle: "The Exaltation of Inanna",
+    cune: "𒊩𒌆𒈨𒊹𒊏",
+    lines: "153 lines · survives complete in ~100 Old-Babylonian copies",
+    blurb: "Her masterpiece. A hymn that becomes a memoir — she praises the goddess Inanna, then tells of her own exile by the usurper Lugal-ane, her loss of voice, her return to grace. The first recorded lyric poem about recovering from injustice.",
+    quote: "\"The bed of my sleep was taken from me. The cold stone became my companion. Inanna — restore my voice.\""
+  },
+  {
+    title: "In-nin ša₃-gur₄-ra",
+    subtitle: "Hymn to Inanna — 'The Great-Hearted Mistress'",
+    cune: "𒈹𒊕𒄘𒊏",
+    lines: "274 lines · preserved in fragments from six different tablets",
+    blurb: "A more expansive hymn: Inanna in every aspect — as storm, as warrior, as lover, as the star Venus at dawn and dusk. Ends with a prayer that Enheduanna be remembered by name.",
+    quote: "\"At evening you are the evening star; at morning, the morning star. Between them — I stand and sing.\""
+  },
+  {
+    title: "Temple Hymns",
+    subtitle: "Zà-mí — 42 hymns to the sacred houses of Sumer",
+    cune: "𒂍𒀭𒈾",
+    lines: "42 hymns · closes with the signature colophon still legible today",
+    blurb: "A cycle of short praises to the temples of 42 Sumerian cities — a literary atlas of her world. In the final line she signs her name and claims the work: the oldest surviving authorial claim in any language.",
+    quote: "\"The one who bound this tablet together is Enheduanna. My king, a thing has been created that no one has created before.\""
+  },
+];
+
+const GODS = [
+  {
+    name: "Nanna",
+    cune: "𒀭𒋀𒆠",
+    role: "Moon · god of Ur",
+    body: "Her deity. She served his temple at Ur for forty years. Nanna (later Sîn in Akkadian) was the father of Inanna — wise, old, white-bearded, the slow cool light the desert trusts at night. The ziggurat of Ur was built for him; Enheduanna lived in its shadow."
+  },
+  {
+    name: "Inanna",
+    cune: "𒀭𒈹",
+    role: "Venus · love, war, transformation",
+    body: "Her patron, her subject, her twin. Inanna was the descender — the goddess who walks into the underworld and returns. Enheduanna's hymns made her the unifying deity of Sargon's empire: the morning-and-evening star who is the same star, only turning."
+  },
+  {
+    name: "An",
+    cune: "𒀭",
+    role: "Sky · the high god",
+    body: "The cuneiform sign for An is a single radiant star — and it is also the sign for 'god' itself. Her title hedu-anna means 'ornament of An' — the glittering thing in the sky's own script. Her name hangs, forever, from his."
+  },
+];
+
+const TIMELINE = [
+  { year: "c. 2334 BCE", title: "Sargon unifies Mesopotamia.",
+    body: "The first empire in history. His conquest of Sumer will soon need a spiritual binding — a priestess of the moon who speaks both Akkadian and Sumerian." },
+  { year: "c. 2285 BCE", title: "Enheduanna is born in Akkad.",
+    body: "Daughter of Sargon. She will be appointed high priestess of Nanna at Ur — a political union of Akkad and Sumer through moonlight." },
+  { year: "c. 2250 BCE", title: "The Exaltation of Inanna is composed.",
+    body: "During her exile by the usurper Lugal-ane. She writes her way back to herself. The first autobiographical poem ever recorded." },
+  { year: "c. 2220 BCE", title: "The Temple Hymns take final form.",
+    body: "42 hymns — her literary atlas of Sumer. In the colophon she claims the work: 'The one who bound this tablet together is Enheduanna.' Authorship, invented." },
+  { year: "c. 2200 BCE", title: "She dies at Ur.",
+    body: "Buried, likely, in the Giparu where she lived. Her Disk is placed somewhere in the precinct. Centuries later someone will try to break it." },
+  { year: "c. 1800 BCE", title: "Scribal schools copy her work.",
+    body: "Old-Babylonian schoolmasters use her hymns as training exercises. Her lines are repeated by children 400 years after her death." },
+  { year: "c. 75 CE", title: "The last cuneiform tablet.",
+    body: "The script dies out under Greek and Aramaic pressure. Her hymns are buried with the language. For the next 1,800 years, no one can read her." },
+  { year: "1857", title: "Cuneiform deciphered.",
+    body: "Rawlinson, Hincks, Talbot, and Oppert independently crack the script by translating the same passage of Assurbanipal. Suddenly, an entire millennium of literature becomes readable — hers included." },
+  { year: "1927", title: "Woolley digs the Giparu.",
+    body: "Leonard Woolley's British Museum expedition uncovers the priestesses' residence at Ur — and the shattered calcite disk bearing Enheduanna's name. Glued back together, she becomes visible again." },
+  { year: "1968", title: "The Exaltation, in English.",
+    body: "William Hallo and J. J. A. van Dijk publish the first scholarly edition of Nin-me-šar₂-ra. For the first time in 4,000 years, her voice is available in a living language." },
+  { year: "2022–23", title: "'She Who Wrote' at the Morgan Library.",
+    body: "Sidney Babcock's exhibition centers women of the ancient Near East and places Enheduanna first among named authors. Lines form around the block in Manhattan to see the Disk." },
+  { year: "2023", title: "Sophus Helle's complete edition.",
+    body: "The first English translation of all three works in one volume. Her hymns enter general bookstores. A poet who signed her name in 2250 BCE is on a Penguin Classics shelf." },
+];
+
+// ===== STARFIELD (cuneiform rain) =====
+(function () {
+  const canvas = document.getElementById('starfield');
+  if (!canvas) return;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+  const ctx = canvas.getContext('2d');
+  let w, h, drops;
+  const signs = ['𒀭','𒈹','𒂗','𒃶','𒌌','𒈾','𒄿','𒆠','𒁀','𒊑','𒋫','𒊓','𒂊','𒀀','𒄩'];
+  function resize() {
+    w = canvas.width = window.innerWidth * devicePixelRatio;
+    h = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    const cols = Math.floor(window.innerWidth / 44);
+    drops = Array.from({length: cols}, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      v: 0.15 + Math.random() * 0.35,
+      s: signs[Math.floor(Math.random() * signs.length)],
+      a: 0.05 + Math.random() * 0.2,
+      size: 14 + Math.random() * 10,
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  function frame() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = `18px "Noto Sans Cuneiform"`;
+    drops.forEach(d => {
+      ctx.globalAlpha = d.a;
+      ctx.fillStyle = '#e7b464';
+      ctx.font = `${d.size * devicePixelRatio}px "Noto Sans Cuneiform"`;
+      ctx.fillText(d.s, d.x * devicePixelRatio, d.y * devicePixelRatio);
+      d.y += d.v;
+      if (d.y > window.innerHeight + 30) {
+        d.y = -30;
+        d.x = Math.random() * window.innerWidth;
+        d.s = signs[Math.floor(Math.random() * signs.length)];
+      }
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// ===== AUDIO — stylus press =====
+let audioCtx = null;
+let soundOn = true;
+function ensureCtx() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function stylusClick() {
+  if (!soundOn) return;
+  const ctx = ensureCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  // noise burst
+  const bufferSize = ctx.sampleRate * 0.08;
+  const buf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/bufferSize, 2.5);
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1600 + Math.random() * 800;
+  bp.Q.value = 2.5;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0, t);
+  gain.gain.linearRampToValueAtTime(0.25, t + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  noise.connect(bp).connect(gain).connect(ctx.destination);
+  noise.start(t);
+  noise.stop(t + 0.12);
+  // low thud
+  const osc = ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(120 + Math.random() * 40, t);
+  osc.frequency.exponentialRampToValueAtTime(55, t + 0.08);
+  const og = ctx.createGain();
+  og.gain.setValueAtTime(0.0, t);
+  og.gain.linearRampToValueAtTime(0.14, t + 0.004);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+  osc.connect(og).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.16);
+}
+
+// ===== TABLET SIGNING =====
+const tabletSigns = document.getElementById('tabletSigns');
+const tabletLatin = document.getElementById('tabletLatin');
+const nameInput = document.getElementById('nameInput');
+const clearBtn = document.getElementById('clearBtn');
+const soundToggle = document.getElementById('soundToggle');
+
+let renderedLen = 0;
+function renderTablet(value) {
+  const chars = value.toLowerCase();
+  if (!chars) {
+    tabletSigns.innerHTML = '<span class="opacity-50">𒂗𒃶𒌌𒀭𒈾</span>';
+    tabletLatin.textContent = 'en-he-du-an-na';
+    renderedLen = 0;
+    return;
+  }
+  let html = '';
+  let latin = [];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (ch === ' ') {
+      html += '<span class="inline-block w-3 sm:w-5"></span>';
+      latin.push(' · ');
+      continue;
+    }
+    const sign = CUNE_MAP[ch];
+    const trans = CUNE_TRANSLIT[ch];
+    if (sign) {
+      const newClass = i >= renderedLen ? ' cune-impression' : '';
+      html += `<span class="cune-sign${newClass}">${sign}</span>`;
+      if (trans) latin.push(trans);
+    }
+  }
+  tabletSigns.innerHTML = html;
+  tabletLatin.textContent = latin.join('-').replace(/-·-/g, ' · ');
+  renderedLen = chars.length;
+}
+
+nameInput.addEventListener('input', (e) => {
+  const v = e.target.value;
+  if (v.length > renderedLen) stylusClick();
+  renderTablet(v);
+});
+nameInput.addEventListener('focus', () => { ensureCtx(); });
+
+clearBtn.addEventListener('click', () => {
+  nameInput.value = '';
+  renderTablet('');
+  nameInput.focus();
+});
+
+soundToggle.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundToggle.textContent = soundOn ? '🔊 sound on' : '🔇 sound off';
+  soundToggle.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+  if (soundOn) ensureCtx();
+});
+
+// ===== VERSES =====
+const versesEl = document.getElementById('verses');
+VERSES.forEach((v, idx) => {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'verse-card w-full text-left card-glass rounded-xl p-5 sm:p-6 block';
+  card.setAttribute('aria-expanded', 'false');
+  card.innerHTML = `
+    <div class="flex items-baseline justify-between gap-4 mb-1">
+      <span class="drop-serif text-clay text-sm tracking-widest">LINE ${idx + 1}</span>
+      <span class="text-moon/40 text-xs italic sm:hidden">tap</span>
+    </div>
+    <p class="verse-sumerian text-xl sm:text-2xl mb-2">${v.sumerian}</p>
+    <div class="verse-layers overflow-hidden" style="max-height: 0; transition: max-height 0.45s ease;">
+      <p class="verse-translit text-base mb-2 pt-2">${v.translit}</p>
+      <p class="verse-english text-lg sm:text-xl">${v.english}</p>
+    </div>
+  `;
+  card.addEventListener('click', () => {
+    const layers = card.querySelector('.verse-layers');
+    const open = card.classList.toggle('open');
+    card.setAttribute('aria-expanded', open ? 'true' : 'false');
+    layers.style.maxHeight = open ? layers.scrollHeight + 'px' : '0';
+    if (open) stylusClick();
+  });
+  versesEl.appendChild(card);
+});
+
+// ===== WORKS =====
+const worksGrid = document.getElementById('worksGrid');
+WORKS.forEach(w => {
+  const card = document.createElement('article');
+  card.className = 'card-glass rounded-2xl p-6 flex flex-col';
+  card.innerHTML = `
+    <p class="font-cune text-clay text-3xl mb-2">${w.cune}</p>
+    <h3 class="drop-serif text-2xl mb-1">${w.title}</h3>
+    <p class="italic text-clayLight mb-3 text-sm">${w.subtitle}</p>
+    <p class="text-moon/60 text-xs mb-4 drop-serif tracking-wider">${w.lines}</p>
+    <p class="text-moon/85 text-base leading-relaxed mb-4">${w.blurb}</p>
+    <blockquote class="text-clayLight italic text-base border-l-2 border-clay/40 pl-4 mt-auto">${w.quote}</blockquote>
+  `;
+  worksGrid.appendChild(card);
+});
+
+// ===== GODS =====
+const godsGrid = document.getElementById('godsGrid');
+GODS.forEach(g => {
+  const card = document.createElement('article');
+  card.className = 'card-glass rounded-2xl p-6 flex flex-col';
+  card.innerHTML = `
+    <p class="font-cune text-clay text-4xl mb-3">${g.cune}</p>
+    <h3 class="drop-serif text-2xl mb-1">${g.name}</h3>
+    <p class="italic text-clayLight mb-3 text-sm">${g.role}</p>
+    <p class="text-moon/85 text-base leading-relaxed">${g.body}</p>
+  `;
+  godsGrid.appendChild(card);
+});
+
+// ===== TIMELINE =====
+const tlSlider = document.getElementById('timelineSlider');
+const tlYear = document.getElementById('timelineYear');
+const tlTitle = document.getElementById('timelineTitle');
+const tlBody = document.getElementById('timelineBody');
+tlSlider.max = TIMELINE.length - 1;
+function renderTimeline(i) {
+  const t = TIMELINE[i];
+  tlYear.textContent = t.year;
+  tlTitle.textContent = t.title;
+  tlBody.textContent = t.body;
+}
+tlSlider.addEventListener('input', (e) => renderTimeline(+e.target.value));
+renderTimeline(0);
+
+// ===== REVEAL ON SCROLL =====
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => io.observe(el));
+// fallback: show hero immediately
+document.querySelector('.reveal')?.classList.add('visible');
+</script>
+</body>
+</html>
